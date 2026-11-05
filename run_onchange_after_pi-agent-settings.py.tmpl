@@ -22,6 +22,9 @@ DEFAULTS = {
 MANAGED = {
     "defaultProvider": "bifrost",
     "defaultThinkingLevel": "high",
+    # Pi's 300 s default fails requests that wait longer for a first byte, and
+    # slow Bifrost providers (Venice e2ee models) can exceed that.
+    "httpIdleTimeoutMs": 900000,
     "packages": [
         "git:github.com/badlogic/pi-doom",
         "npm:pi-subagents",

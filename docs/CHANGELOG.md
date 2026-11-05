@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-05
+
+### Raise Pi's HTTP idle timeout to 15 minutes
+
+- Set `httpIdleTimeoutMs` to 900000 in the managed Pi settings. At Pi's 300 s
+  default, Venice `e2ee-glm-5-3-p` requests failed with `Request timed out.`
+  when the first byte took about 5 minutes, and Pi's retries repeated the wait.
+- Bifrost's 300 s Venice `stream_idle_timeout_in_seconds` is unchanged.
+
 ## 2026-10-30
 
 ### Keep slow Bifrost providers in Pi's model catalog
