@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-06
+
+### Show thinking summaries in Claude Code
+
+- Set `showThinkingSummaries` to true in the managed Claude settings. Unset,
+  most thinking blocks reached the transcript with no text, only a signature.
+- Omnigent mirrors any thinking text in the transcript to its server database,
+  so new summaries from Omnigent-launched sessions are expected to be stored
+  there too.
+
 ## 2026-11-05
 
 ### Raise Pi's HTTP idle timeout to 15 minutes
