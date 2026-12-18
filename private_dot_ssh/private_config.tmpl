@@ -1,3 +1,13 @@
+# GL.iNet dropbear has no post-quantum kex; must precede Host * (first match wins)
+Host glinet-wol
+  KexAlgorithms curve25519-sha256,curve25519-sha256@libssh.org
+
+{{ if eq .chezmoi.os "darwin" }}
+# Post-quantum kex only. darwin-only: older OpenSSH rejects unknown algorithm names
+Host *
+  KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com
+{{ end }}
+
 HashKnownHosts no
 
 Host *
