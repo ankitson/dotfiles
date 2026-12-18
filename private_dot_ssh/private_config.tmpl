@@ -11,6 +11,9 @@ Host *
 HashKnownHosts no
 
 Host *
+{{ if eq .chezmoi.os "darwin" }}
+  ConnectTimeout 120
+{{ end }}
   # will exit in 12s if server goes to sleep
   ServerAliveInterval 3
   ServerAliveCountMax 4
