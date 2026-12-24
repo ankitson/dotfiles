@@ -2,6 +2,12 @@
 
 ## 2026-12-24
 
+### Same Pi settings on every machine
+
+- Pi starts with `tinfoil/deepseek-v4-1-flash` everywhere. The default model is now a managed setting: a model picked in Pi stays until this repo's Pi settings change.
+- `run_onchange_after_pi-agent-settings.py` is no longer a template. `desktop-linux-monitor` and `homeserver-v2` pull this repo every 30 minutes and run it with `--if-changed`, so they get the same packages, extensions and model without a chezmoi apply.
+- Both hosts moved from `pi-mcp-adapter` to Pi's native MCP. Their `mcp.json` stays local, because the gateway address and token differ.
+
 ### One copy of the Pi extensions
 
 - `private_dot_pi/private_agent/extensions/` is the only copy. On `desktop-linux-monitor` and `homeserver-v2`, `~/.pi/agent/extensions` links into a clone of this repo, so a pull updates Pi.
