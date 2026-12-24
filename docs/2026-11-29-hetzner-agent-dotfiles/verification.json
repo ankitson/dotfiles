@@ -1,0 +1,73 @@
+{
+  "date": "2026-11-29",
+  "host": "desktop-linux-monitor",
+  "user": "monitor",
+  "installed": {
+    "chezmoi": "2.74.2",
+    "codex": "0.172.0",
+    "claude": "2.1.332",
+    "agy": "1.5.20",
+    "atuin": "18.25.1",
+    "fzf": "0.75.0",
+    "neovim": "0.9.5",
+    "just": "1.59.0"
+  },
+  "source_revisions": {
+    "dotfiles_commit": "ef71cc0d9feb4e7cc6cf88ce1c4f8408369aec75",
+    "toolbox_commit": "148bffdc2e9b7a0fc408d29adf6321062c55f3ba"
+  },
+  "backup_directory": "/home/monitor/.local/state/hetzner-dotfiles-bootstrap/20261129T090422Z",
+  "checks": {
+    "full_chezmoi_apply": true,
+    "chezmoi_status_empty": true,
+    "bash_syntax": true,
+    "fresh_login_path": true,
+    "interactive_shell_aliases": true,
+    "codex_base_config_and_profiles": true,
+    "nvim_headless_with_plugins": true,
+    "antigravity_pty_help": true,
+    "bifrost_models_http_status": 200,
+    "protected_state_hashes_unchanged": true,
+    "all_monitor_timers_active": true,
+    "omnigent_system_service_active": true,
+    "omnigent_restarts": 0
+  },
+  "credentials_copied": false,
+  "pending_user_auth": [
+    "Antigravity Google account login"
+  ],
+  "excluded_destinations": [
+    ".ssh/**",
+    ".pi/**",
+    ".mcp.json",
+    ".config/opencode/opencode.jsonc"
+  ],
+  "excluded_hooks": [
+    "omnigent-config.py",
+    "codex-mcp.js",
+    "pi-agent-settings.py",
+    "pi-auth-keys.sh"
+  ],
+  "permission_defaults": {
+    "claude": {
+      "permissions.defaultMode": "bypassPermissions",
+      "sandbox.enabled": false
+    },
+    "codex": {
+      "approval_policy": "never",
+      "sandbox_mode": "danger-full-access"
+    },
+    "antigravity": {
+      "agentMode": "accept-edits",
+      "toolPermission": "always-proceed",
+      "artifactReviewPolicy": "always-proceed",
+      "enableTerminalSandbox": false,
+      "allowNonWorkspaceAccess": true
+    }
+  },
+  "permission_defaults_backup_directory": "/home/monitor/.local/state/hetzner-dotfiles-bootstrap/permission-defaults-20261129T091257Z",
+  "claude_auth": {
+    "logged_in": true,
+    "auth_method": "claude.ai"
+  }
+}

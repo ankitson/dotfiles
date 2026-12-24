@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-12-24
+
+### Keep the Hetzner VPS settings on the Hetzner VPS
+
+- Committed the VPS setup that had stayed uncommitted since 2026-11-29. Its unattended-permission defaults for Claude Code and Antigravity now apply only to `desktop-linux-monitor`; as written they would have reached every machine.
+- `AGENTS.env.md.tmpl` (was `dot_AGENTS.env.md.tmpl`) now installs `~/AGENTS.env.md`, the path the toolbox `just agents` build reads. The old name installed `~/.AGENTS.env.md`, which nothing read.
+- Codex trusts the project folders that exist under the home directory instead of fixed `/home/ankit` paths.
+
+## 2026-11-29
+
+### Hetzner Beads installation repair
+
+- Install native Beads 1.3.4 behind the toolbox `bd` wrapper, fixing the missing-executable error.
+- Record a disposable embedded-Dolt issue lifecycle check, wrapper behavior and availability verification.
+
+### Hetzner development environment
+
+Owner-requested follow-up: enabled persistent bypass/full-access defaults for Claude Code, Codex and Antigravity on this VPS. Settings checks and protected monitoring-state verification passed; Chezmoi remains clean.
+
+- Add a Hetzner-specific safe apply profile, host instructions, monitor-owned Codex paths, and shared Antigravity rules/skill links.
+- Install the requested agent CLIs and supporting shell/editor tools; preserve existing monitoring identities and settings.
+- Record setup and verification under `docs/2026-11-29-hetzner-agent-dotfiles/`.
+
 ## 2026-11-06
 
 ### Show thinking summaries in Claude Code

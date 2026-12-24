@@ -4,5 +4,11 @@
   "env": {
     "ANTHROPIC_BASE_URL": "http://bifrost.dev.ankitson.com/anthropic",
     "ANTHROPIC_AUTH_TOKEN": "sk-bifrost-local"
-  }
+  }{{ if eq .chezmoi.hostname "desktop-linux-monitor" }},
+  "permissions": {
+    "defaultMode": "bypassPermissions"
+  },
+  "sandbox": {
+    "enabled": false
+  }{{ end }}
 }

@@ -1,5 +1,21 @@
 # Chezmoi Dotfiles - Notes
 
+## 2026-11-29
+
+### Hetzner Beads executable repair
+
+The earlier dotfiles setup installed only the `bd` wrapper, causing exit 127 because the native executable was missing. Installed the checksum-verified stable Beads 1.3.4 release at `/usr/local/bin/bd`, preserving wrapper precedence and `init --skip-agents` behavior. Embedded Dolt avoids adding a separate database service.
+
+Disposable init/create/list/ready/close/show and fresh-login version checks passed. Existing issue-data hashes and monitoring/Omnigent service state were preserved. See [the repair record](2026-11-29-hetzner-bd-repair/README.md).
+
+### Hetzner development dotfiles and agent CLIs
+
+Owner-requested follow-up: enabled persistent bypass/full-access defaults for Claude Code, Codex and Antigravity on this VPS. Settings checks and protected monitoring-state verification passed; Chezmoi remains clean.
+
+Installed Codex, Claude Code and Antigravity CLI, plus the full non-secret Chezmoi shell/editor/agent setup on `monitor@desktop-linux-monitor`. Added local host instructions and paths, preserved SSH/Pi/Omnigent runtime state, and deferred credential-backed MCP configuration.
+
+Full apply, clean Chezmoi status, shell/editor/CLI checks, protected-file hashes, gateway metadata and active monitoring timers passed. Claude now reports an authenticated account; Google account login remains interactive. See [the scoped setup record](2026-11-29-hetzner-agent-dotfiles/README.md) for versions, backup path and source adaptations.
+
 ## 2026-10-30
 
 ### Keep slow Bifrost providers in Pi's model catalog

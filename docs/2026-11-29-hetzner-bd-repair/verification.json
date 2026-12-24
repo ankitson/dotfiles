@@ -1,0 +1,123 @@
+{
+  "version": "bd version 1.3.4 (7ef2fd05e)",
+  "native_binary": "/usr/local/bin/bd",
+  "wrapper_preserved": true,
+  "skip_agents_verified": true,
+  "disposable_issue_lifecycle_verified": true,
+  "existing_issue_data_unchanged": true,
+  "monitoring_and_omnigent_active": true,
+  "commands": [
+    {
+      "command": [
+        "git",
+        "init",
+        "-q"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "git",
+        "config",
+        "user.name",
+        "Beads Install Verification"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "git",
+        "config",
+        "user.email",
+        "verification@example.invalid"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/home/monitor/toolbox/bin/bd",
+        "--version"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/home/monitor/toolbox/bin/bd",
+        "init",
+        "--prefix",
+        "verify",
+        "--skip-hooks",
+        "--quiet"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/home/monitor/toolbox/bin/bd",
+        "create",
+        "Verify Hetzner bd installation",
+        "--type",
+        "task",
+        "--priority",
+        "2",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/home/monitor/toolbox/bin/bd",
+        "list",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/home/monitor/toolbox/bin/bd",
+        "ready",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/home/monitor/toolbox/bin/bd",
+        "close",
+        "verify-vh4",
+        "--reason",
+        "Disposable installation verification complete",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/home/monitor/toolbox/bin/bd",
+        "show",
+        "verify-vh4",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "bash",
+        "-lc",
+        "bd --version"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "systemctl",
+        "is-active",
+        "desktop-monitor-rapid.timer",
+        "desktop-monitor-deep.timer",
+        "desktop-monitor-daily.timer",
+        "omnigent-host.service"
+      ],
+      "exit_code": 0
+    }
+  ]
+}

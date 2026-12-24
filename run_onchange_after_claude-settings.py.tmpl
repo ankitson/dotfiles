@@ -29,7 +29,13 @@ MANAGED = json.loads(r"""
     "commit": "",
     "pr": ""
   },
+{{- if eq .chezmoi.hostname "desktop-linux-monitor" }}
+  "sandbox": {"enabled": false},
+{{- end }}
   "permissions": {
+{{- if eq .chezmoi.hostname "desktop-linux-monitor" }}
+    "defaultMode": "bypassPermissions",
+{{- end }}
     "allow": [
       "WebFetch",
       "WebSearch",

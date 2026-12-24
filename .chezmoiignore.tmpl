@@ -67,3 +67,17 @@ install-nvim-plugins.sh
 configure-macos-sshd.sh
 pi-auth-keys.sh
 {{ end }}
+
+{{/* Hetzner is an operations VPS; keep its existing monitoring identity and
+     runtime settings, and defer secret-backed gateways until vault setup. */}}
+{{ if eq .chezmoi.hostname "desktop-linux-monitor" }}
+.mcp.json
+.config/opencode/opencode.jsonc
+omnigent-config.py
+codex-mcp.js
+pi-auth-keys.sh
+{{ else }}
+{{/* Antigravity's unattended permission defaults are for the operations VPS only. */}}
+.gemini/antigravity-cli
+.gemini/antigravity-cli/**
+{{ end }}
