@@ -25,7 +25,7 @@ const BIFROST_MODELS_URL = `${BIFROST_URL}/v1/models`;
 // not exist in any physical provider's /v1/models response.
 const BIFROST_ROUTING_RULES_URL = `${BIFROST_URL}/api/governance/routing-rules?from_memory=true`;
 const BIFROST_KEY_COMMAND = BIFROST_CONFIG.apiKeyCommand;
-// Bifrost takes keyless requests from the tailnet; Pi still wants a value, so the default is a placeholder.
+// Bifrost does not require a key from the tailnet. The key tells it which client is asking.
 let bifrostKey = BIFROST_KEY_COMMAND ? "" : BIFROST_CONFIG.apiKey ?? "sk-bifrost-local";
 const readBifrostKey = () => (bifrostKey ||= execFileSync(BIFROST_KEY_COMMAND![0], BIFROST_KEY_COMMAND!.slice(1), { encoding: "utf8", timeout: 15_000 }).trim());
 // Bounds the whole refresh, including per-provider retries. Refresh runs in
