@@ -53,22 +53,22 @@ test("uses the provider's own name, then another provider's, then the slug", asy
   expect(names).toEqual({
     "openrouter/openai/gpt-6.1-sol": "GPT-6.1 Sol · OR",
     "openrouter/openai/gpt-6.1-sol:batch": "GPT-6.1 Sol (batch) · OR",
-    "venice/openai-gpt-61-sol": "GPT-6.1 Sol · Venice",
-    "codex/gpt-6.1-sol": "GPT-6.1 Sol · Codex",
-    "nanogpt/openai/gpt-6.1-sol:thinking": "GPT-6.1 Sol (thinking) · NanoGPT",
-    "nvidia/nvidia/cosmos-reason2-8b": "Cosmos Reason2 8B · NVIDIA",
+    "venice/openai-gpt-61-sol": "GPT-6.1 Sol · VN",
+    "codex/gpt-6.1-sol": "GPT-6.1 Sol · CX",
+    "nanogpt/openai/gpt-6.1-sol:thinking": "GPT-6.1 Sol (thinking) · NG",
+    "nvidia/nvidia/cosmos-reason2-8b": "Cosmos Reason2 8B · NV",
   });
 });
 
 test("spells slugs properly when nobody names the model, as when Venice is down", async () => {
   const slugs = {
-    "venice/deepseek-v4-1-flash-1214": "DeepSeek V4.1 Flash 1214 · Venice",
-    "venice/grok-4-20-multi-agent": "Grok 4.20 Multi Agent · Venice",
-    "venice/openai-gpt-4o-2024-11-20": "OpenAI GPT 4O 2024-11-20 · Venice",
-    "anthropic/claude-haiku-4-5-20251001": "Claude Haiku 4.5 20251001 · Anthropic",
-    "tinfoil/glm-5-3": "GLM 5.3 · Tinfoil",
-    "ollama/internlm2_5-20b-chat": "Internlm2.5 20B Chat · Ollama",
-    "opencode-zen/qwen3.6-35b-a3b": "Qwen3.6 35B A3B · Zen",
+    "venice/deepseek-v4-1-flash-1214": "DeepSeek V4.1 Flash 1214 · VN",
+    "venice/grok-4-20-multi-agent": "Grok 4.20 Multi Agent · VN",
+    "venice/openai-gpt-4o-2024-11-20": "OpenAI GPT 4O 2024-11-20 · VN",
+    "anthropic/claude-haiku-4-5-20251001": "Claude Haiku 4.5 20251001 · AN",
+    "tinfoil/glm-5-3": "GLM 5.3 · TF",
+    "ollama/internlm2_5-20b-chat": "Internlm2.5 20B Chat · OL",
+    "opencode-zen/qwen3.6-35b-a3b": "Qwen3.6 35B A3B · ZN",
   };
   expect(await shownNames(Object.keys(slugs).map(id => ({ id })), "down")).toEqual(slugs);
 });
@@ -76,10 +76,10 @@ test("spells slugs properly when nobody names the model, as when Venice is down"
 test("always says when a model is end-to-end encrypted or runs in a TEE", async () => {
   const listed = ["venice/z-ai-glm-5-3", "venice/e2ee-glm-5-3-p", "venice-e2ee/e2ee-glm-5-3-p", "nanogpt/TEE/glm-5.3"].map(id => ({ id }));
   expect(await shownNames(listed, { "z-ai-glm-5-3": "GLM 5.3", "e2ee-glm-5-3-p": "GLM 5.3" })).toEqual({
-    "venice/z-ai-glm-5-3": "GLM 5.3 · Venice",
-    "venice/e2ee-glm-5-3-p": "GLM 5.3 E2EE · Venice",
-    "venice-e2ee/e2ee-glm-5-3-p": "GLM 5.3 · Venice E2EE",
-    "nanogpt/TEE/glm-5.3": "GLM 5.3 (TEE) · NanoGPT",
+    "venice/z-ai-glm-5-3": "GLM 5.3 · VN",
+    "venice/e2ee-glm-5-3-p": "GLM 5.3 E2EE · VN",
+    "venice-e2ee/e2ee-glm-5-3-p": "GLM 5.3 · VN E2EE",
+    "nanogpt/TEE/glm-5.3": "GLM 5.3 (TEE) · NG",
   });
 });
 
@@ -89,8 +89,8 @@ test("tells apart one model listed from several authors", async () => {
     { id: "nanogpt/lyber/deepseek-v4.1-flash-uncensored" },
   ], {});
   expect(Object.values(names)).toEqual([
-    "DeepSeek V4.1 Flash Uncensored (heabsy) · NanoGPT",
-    "DeepSeek V4.1 Flash Uncensored (lyber) · NanoGPT",
+    "DeepSeek V4.1 Flash Uncensored (heabsy) · NG",
+    "DeepSeek V4.1 Flash Uncensored (lyber) · NG",
   ]);
 });
 
@@ -104,7 +104,7 @@ test("names models kept from the cache because their provider did not answer", a
     [{ id: "openrouter/openai/gpt-6.2-sol", name: "OpenAI: GPT-6.2 Sol" }], {},
     { cached: [{ id: "codex/gpt-6.2-sol", name: "Codex/gpt 6.2 Sol" }] },
   );
-  expect(names["codex/gpt-6.2-sol"]).toBe("GPT-6.2 Sol · Codex");
+  expect(names["codex/gpt-6.2-sol"]).toBe("GPT-6.2 Sol · CX");
 });
 
 test("uses the address and key command from bifrost.json", async () => {

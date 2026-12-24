@@ -354,12 +354,20 @@ const VENICE_MODELS_URL = "https://api.venice.ai/api/v1/models?type=text";
 const VENICE_TIMEOUT_MS = 5000;
 
 // Shown after the model name, so keep them short: T3 cuts long names at the end.
+// A provider missing here is spelled out from its slug.
 const PROVIDER_LABELS: Record<string, string> = {
-  lmstudio: "LM Studio",
-  nanogpt: "NanoGPT",
-  "opencode-zen": "Zen",
+  anthropic: "AN",
+  codex: "CX",
+  deepseek: "DS",
+  lmstudio: "LM",
+  nanogpt: "NG",
+  nvidia: "NV",
+  ollama: "OL",
+  "opencode-zen": "ZN",
   openrouter: "OR",
-  "venice-e2ee": "Venice E2EE",
+  tinfoil: "TF",
+  venice: "VN",
+  "venice-e2ee": "VN E2EE",
 };
 
 // Words whose casing is not just a capital first letter.
