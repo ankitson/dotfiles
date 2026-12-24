@@ -1,5 +1,6 @@
 // Names that Pi and T3 show for Bifrost models. No network: `bun test tests`
 import { afterEach, expect, test } from "bun:test";
+import { execSync } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -7,7 +8,7 @@ import { join } from "node:path";
 // Read before the extension loads, so tests never see this machine's own bifrost.json.
 process.env.PI_CODING_AGENT_DIR = mkdtempSync(join(tmpdir(), "pi-agent-"));
 writeFileSync(join(process.env.PI_CODING_AGENT_DIR, "bifrost.json"),
-  JSON.stringify({ url: "https://relay.test/", apiKeyCommand: ["printf", "test-key"] }));
+  JSON.stringify({ url: "https://relay.test/", apiKeyCommand: ["bash", "-c", "printf test-key"] }));
 const { default: register } = await import("../private_dot_pi/private_agent/extensions/bifrost-live-models.ts");
 
 const realFetch = globalThis.fetch;
@@ -110,7 +111,8 @@ test("uses the address and key command from bifrost.json", async () => {
   let provider: any;
   register({ registerProvider: (_id: string, config: unknown) => { provider = config; }, on: () => {} } as any);
   expect(provider.baseUrl).toBe("https://relay.test/openai/v1");
-  expect(provider.apiKey).toBe("!printf test-key");
+  expect(provider.apiKey).toStartWith("!");
+  expect(execSync(provider.apiKey.slice(1), { encoding: "utf8" })).toBe("test-key");
 
   const seen: Array<[string, string | null]> = [];
   globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {

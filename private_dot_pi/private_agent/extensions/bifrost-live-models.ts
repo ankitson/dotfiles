@@ -67,7 +67,7 @@ export default function (pi: ExtensionAPI) {
 
   pi.registerProvider("bifrost", {
     baseUrl: BIFROST_BASE,
-    apiKey: BIFROST_KEY_COMMAND ? `!${BIFROST_KEY_COMMAND.join(" ")}` : readBifrostKey(),
+    apiKey: BIFROST_KEY_COMMAND ? `!${BIFROST_KEY_COMMAND.map(shellQuote).join(" ")}` : readBifrostKey(),
     api: "openai-completions",
     // A fallback keeps the provider selectable if its catalog was never
     // cached. Normal startup immediately replaces this from context.stored.
@@ -414,6 +414,11 @@ function displayNames(models: ModelEntry[], veniceNames: Map<string, string>): M
     const author = id.split("/").slice(1, -1).join("/");
     return [id, displayName(id, nameFromSlug(id) + (author && ` (${author})`))];
   }));
+}
+
+// Pi runs an apiKey that starts with "!" through a shell.
+function shellQuote(arg: string): string {
+  return `'${arg.replaceAll("'", "'\\''")}'`;
 }
 
 function fromOpenRouter(id: string): number {
