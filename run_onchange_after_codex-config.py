@@ -43,9 +43,15 @@ BIFROST_PROVIDER_SETTINGS = {
 }
 
 TRUSTED_PROJECTS = [
-    "/home/ankit",
-    "/home/ankit/hroot",
-    "/home/ankit/hroot/projects",
+    str(path)
+    for path in (
+        Path.home(),
+        Path.home() / "hroot",
+        Path.home() / "hroot" / "projects",
+        Path.home() / "projects",
+        Path.home() / "projects" / "toolbox",
+    )
+    if path.is_dir()
 ]
 
 
