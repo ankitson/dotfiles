@@ -116,7 +116,7 @@ if [ -z "${debian_chroot:-}" ] && [ -r /etc/debian_chroot ]; then
     debian_chroot=$(cat /etc/debian_chroot)
 fi
 case "$TERM" in
-    xterm-color|*-256color|*ghostty) color_prompt=yes;;
+    xterm-color|xterm-rex|*-256color|*ghostty) color_prompt=yes;;
 esac
 
 GIT_PS1_SHOWDIRTYSTATE=1
