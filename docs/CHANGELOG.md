@@ -2,6 +2,12 @@
 
 ## 2026-12-24
 
+### One copy of the Pi extensions
+
+- `private_dot_pi/private_agent/extensions/` is the only copy. On `desktop-linux-monitor` and `homeserver-v2`, `~/.pi/agent/extensions` links into a clone of this repo, so a pull updates Pi.
+- `bifrost-live-models.ts` shows readable names ("GPT-6.1 Sol · Venice"), adds Tinfoil prices and limits, and reads an optional `~/.pi/agent/bifrost.json` (`url`, `apiKey` or `apiKeyCommand`) on machines that reach Bifrost another way. That file is never committed. Check: `bun test tests`.
+- Added `compact-at-threshold.ts`, until now only on `desktop-linux-monitor`. It compacts at 200K tokens; `PI_COMPACT_AT_TOKENS=0` turns it off.
+
 ### Keep the Hetzner VPS settings on the Hetzner VPS
 
 - Committed the VPS setup that had stayed uncommitted since 2026-11-29. Its unattended-permission defaults for Claude Code and Antigravity now apply only to `desktop-linux-monitor`; as written they would have reached every machine.
