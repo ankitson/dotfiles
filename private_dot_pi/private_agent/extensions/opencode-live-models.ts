@@ -1,6 +1,10 @@
 // Cache-first OpenCode Zen catalog. Persisted models load before session
 // startup; the live endpoint is refreshed in the background when stale.
+// Machines without an OpenCode key reach these models through Bifrost instead.
 
+import { readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
 const ZEN_URL = "https://opencode.ai/zen/v1/models";
@@ -12,7 +16,7 @@ type ZenModel = { id: string; created?: number; owned_by?: string };
 type ZenList = { object: "list"; data: ZenModel[] };
 
 export default function (pi: ExtensionAPI) {
-  if (process.env.OPENCODE_LIVE_MODELS_DISABLE) return;
+  if (process.env.OPENCODE_LIVE_MODELS_DISABLE || !hasOpenCodeKey()) return;
 
   pi.registerProvider("opencode", {
     baseUrl: "https://opencode.ai/zen/v1",
@@ -43,6 +47,17 @@ export default function (pi: ExtensionAPI) {
   pi.on("session_start", (_event, ctx) => {
     void ctx.modelRegistry.refresh().catch(() => {});
   });
+}
+
+// Without this check Pi would list the whole catalog with a key that cannot work.
+function hasOpenCodeKey(): boolean {
+  if (process.env.OPENCODE_API_KEY) return true;
+  try {
+    const agentDir = process.env.PI_CODING_AGENT_DIR || join(homedir(), ".pi/agent");
+    return "opencode" in JSON.parse(readFileSync(join(agentDir, "auth.json"), "utf8"));
+  } catch {
+    return false;
+  }
 }
 
 async function fetchModels(signal?: AbortSignal) {
