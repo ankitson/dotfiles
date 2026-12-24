@@ -2,6 +2,10 @@
 
 ## 2026-12-24
 
+### T3 Code theme with a wider model picker
+
+- `t3-themes/t3-large-model-picker.json` is the standard T3 Code look with a 40rem by 20rem model picker. chezmoi does not install it: add it in T3 under Settings → Appearance → Add theme. Change `--picker-width` and `--picker-height` in its CSS to resize. Made for T3 0.1.16; the phone app ignores themes.
+
 ### Same Pi settings on every machine
 
 - Pi starts with `tinfoil/deepseek-v4-1-flash` everywhere. The default model is now a managed setting: a model picked in Pi stays until this repo's Pi settings change.
