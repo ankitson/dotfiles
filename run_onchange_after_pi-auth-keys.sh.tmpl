@@ -10,19 +10,25 @@ umask 077
 
 # Keep Pi's OAuth logins (for example openai-codex from /login) while refreshing
 # the API-key providers that chezmoi owns from 1Password.
-managed='{
+#
+# Off: prefer these providers through Bifrost. A key here makes Pi list the
+# provider's models a second time. To use one directly, move it out of the
+# template comment (OpenCode also needs its line in opencode-live-models.ts).
+{{- /*
   "opencode": {
     "type": "api_key",
     "key": {{ onepasswordRead "op://clankers/opencode-zen/password" | toJson }}
-  },
+  }
   "deepseek": {
     "type": "api_key",
     "key": {{ onepasswordRead "op://clankers/deepseek/password" | toJson }}
   }
+*/}}
+managed='{
 }'
 
 if [ -s "$auth_file" ]; then
-  jq --argjson managed "$managed" '. * $managed | del(.litellm)' "$auth_file" > "$tmp_file"
+  jq --argjson managed "$managed" 'del(.litellm, .opencode, .deepseek) * $managed' "$auth_file" > "$tmp_file"
 else
   jq --argjson managed "$managed" -n '$managed' > "$tmp_file"
 fi
