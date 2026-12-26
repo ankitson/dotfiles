@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-26
+
+### OpenCode labels in the model picker
+
+- Models from OpenCode through Bifrost now end in "OC" (was "ZN"), and the new OpenCode Go provider in "OG". Go is the subscription and OC is pay-as-you-go; both use the same OpenCode key.
+
 ## 2026-12-24
 
 ### T3 Code theme with a wider model picker

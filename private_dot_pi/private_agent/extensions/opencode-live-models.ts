@@ -12,7 +12,7 @@ type ZenModel = { id: string; created?: number; owned_by?: string };
 type ZenList = { object: "list"; data: ZenModel[] };
 
 export default function (pi: ExtensionAPI) {
-  // Off: prefer OpenCode through Bifrost ("· ZN" in the model picker). To also
+  // Off: prefer OpenCode through Bifrost ("· OC" in the model picker, "· OG" for OpenCode Go). To also
   // list it directly, uncomment this line, and its key in
   // run_onchange_after_pi-auth-keys.sh.tmpl.
   // registerOpenCode(pi);

@@ -68,7 +68,8 @@ test("spells slugs properly when nobody names the model, as when Venice is down"
     "anthropic/claude-haiku-4-5-20251001": "Claude Haiku 4.5 20251001 · AN",
     "tinfoil/glm-5-3": "GLM 5.3 · TF",
     "ollama/internlm2_5-20b-chat": "Internlm2.5 20B Chat · OL",
-    "opencode-zen/qwen3.6-35b-a3b": "Qwen3.6 35B A3B · ZN",
+    "opencode-zen/qwen3.6-35b-a3b": "Qwen3.6 35B A3B · OC",
+    "opencode-go/kimi-k3": "Kimi K3 · OG",
   };
   expect(await shownNames(Object.keys(slugs).map(id => ({ id })), "down")).toEqual(slugs);
 });
