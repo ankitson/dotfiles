@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-28
+
+### Pi tasks carry on after compacting at 200K tokens
+
+- `compact-at-threshold.ts` called `ctx.compact()`, which is Pi's manual `/compact`: it aborts the running agent and never resumes it. Any Pi model stopped mid-task at 200K, and T3 showed "Interrupted: Stopped by the provider".
+- It now returns the compaction from its `turn_end` handler, so the same run continues. A failed summary no longer stops the task either.
+- `tests/compact_at_threshold.test.ts` runs the real `pi` against a local fake model: `bun test tests/compact_at_threshold.test.ts`.
+
 ## 2026-12-27
 
 ### Restore OpenCode Go thinking and image metadata in Pi
