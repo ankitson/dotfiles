@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-28
+
+### Pi compacts at 200K by itself, and tasks carry on afterwards
+
+- `bifrost-live-models` now writes a 200K limit into Pi's own `compaction.modelOverrides` for every Bifrost model with a larger window, each time it loads or refreshes the catalog. New models get theirs from the next Pi start. Other settings are left alone.
+- Removed `compact-at-threshold.ts` and its `PI_COMPACT_*` variables. It called `ctx.compact()`, which aborts the running task and never resumes it; T3 showed "Interrupted: Stopped by the provider".
+- `bun test tests/bifrost_compaction_limits.test.ts` runs the real `pi` against a fake Bifrost.
+
 ## 2026-12-27
 
 ### Restore OpenCode Go thinking and image metadata in Pi

@@ -6,13 +6,16 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { syncCompactionLimits } from "./compaction-limits.ts";
 import { OPENCODE_GO_MODEL_OVERRIDES, type OpenCodeGoModelOverride } from "./opencode-go-model-overrides.ts";
 
 // This file is the same on every machine. A machine that reaches Bifrost another
 // way says so in ~/.pi/agent/bifrost.json, which stays out of git:
 //   { "url": "https://…", "apiKey": "…" }  or  { "apiKeyCommand": ["op", "read", …] }
 type BifrostConfig = { url?: string; apiKey?: string; apiKeyCommand?: string[] };
-const BIFROST_CONFIG_PATH = join(process.env.PI_CODING_AGENT_DIR || join(homedir(), ".pi/agent"), "bifrost.json");
+const PI_AGENT_DIR = process.env.PI_CODING_AGENT_DIR || join(homedir(), ".pi/agent");
+const PI_SETTINGS_PATH = join(PI_AGENT_DIR, "settings.json");
+const BIFROST_CONFIG_PATH = join(PI_AGENT_DIR, "bifrost.json");
 const BIFROST_CONFIG: BifrostConfig = existsSync(BIFROST_CONFIG_PATH) ? JSON.parse(readFileSync(BIFROST_CONFIG_PATH, "utf8")) : {};
 const BIFROST_URL = (BIFROST_CONFIG.url ?? "https://bifrost.dev.ankitson.com").replace(/\/$/, "");
 const BIFROST_BASE = `${BIFROST_URL}/openai/v1`;
@@ -90,6 +93,7 @@ export default function (pi: ExtensionAPI) {
       const stale = !cached?.checkedAt || Date.now() - cached.checkedAt >= CACHE_TTL_MS;
 
       if (!context.allowNetwork || context.signal?.aborted || (!context.force && !stale)) {
+        if (cachedModels.length > 0) syncCompactionLimits(PI_SETTINGS_PATH, cachedModels);
         return fallback;
       }
 
@@ -97,6 +101,7 @@ export default function (pi: ExtensionAPI) {
         const models = await fetchModels(cachedModels, context.signal);
         if (context.signal?.aborted || models.length === 0) return fallback;
         await context.publish({ persist: { models, checkedAt: Date.now() } });
+        syncCompactionLimits(PI_SETTINGS_PATH, models);
         return models;
       } catch {
         // Keep the last verified catalog; a transient gateway failure must not
