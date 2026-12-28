@@ -2,7 +2,7 @@
   Provider/model registration. Pi's built-in `openai-codex` provider supplies
   the ChatGPT Plus/Pro Codex subscription models after `/login openai-codex`.
   The `bifrost` provider (the default gateway — see modify_settings.json.tmpl)
-  is registered dynamically by the `bifrost-live-models.ts` extension (it
+  is registered dynamically by the `bifrost-live-models/index.ts` extension (it
   fetches the native /v1/models at startup); the `opencode` provider is similarly
   registered by `opencode-live-models.ts`, commented out there because
   Bifrost covers it. Nothing else is hardcoded here —
@@ -11,8 +11,9 @@
   config that the bundled catalog doesn't supply.
 */ -}}
 {
-  // No overrides needed: bifrost-live-models.ts now reads the native
-  // /v1/models endpoint and infers reasoning + thinkingLevelMap from
-  // supported_parameters / reasoning metadata (e.g. openrouter/moonshotai/kimi-k3).
+  // bifrost-live-models/index.ts reads the native /v1/models endpoint and
+  // infers reasoning + thinkingLevelMap from supported_parameters / reasoning
+  // metadata. OpenCode Go uses its colocated temporary capability overlay
+  // until Bifrost preserves that metadata in its own list-models response.
   "providers": {}
 }

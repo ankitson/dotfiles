@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { OPENCODE_GO_MODEL_OVERRIDES, type OpenCodeGoModelOverride } from "./opencode-go-model-overrides.ts";
 
 // This file is the same on every machine. A machine that reaches Bifrost another
 // way says so in ~/.pi/agent/bifrost.json, which stays out of git:
@@ -43,6 +44,15 @@ type ModelEntry = {
   owned_by?: string;
   context_length?: number;
   context_window?: number;
+  max_output_tokens?: number;
+  pricing?: {
+    prompt?: string;
+    completion?: string;
+    input_cache_read?: string;
+    input_cache_write?: string;
+  };
+  // Virtual models inherit capabilities from their physical routing target.
+  metadataSourceId?: string;
   supported_parameters?: string[];
   architecture?: { input_modalities?: string[] };
   reasoning?: { supported_efforts?: string[] };
@@ -229,7 +239,12 @@ function mergeVirtualModels(
     // Inherit capability metadata from the rule's primary target. The model
     // name remains the virtual selector so Bifrost evaluates the rule first.
     const target = virtual.targetModel ? byID.get(virtual.targetModel) : undefined;
-    byID.set(virtual.id, { ...target, id: virtual.id, name: virtual.id });
+    byID.set(virtual.id, {
+      ...target,
+      id: virtual.id,
+      name: virtual.id,
+      metadataSourceId: target?.metadataSourceId ?? target?.id,
+    });
   }
   return [...byID.values()];
 }
@@ -300,6 +315,8 @@ const TINFOIL_MODELS: Record<string, TinfoilModel> = {
 };
 
 function toModel(m: ModelEntry) {
+  const openCodeGo = OPENCODE_GO_MODEL_OVERRIDES[m.metadataSourceId ?? m.id];
+  if (openCodeGo) return toOpenCodeGoModel(m, openCodeGo);
   const tinfoil = TINFOIL_MODELS[m.id];
   if (tinfoil) {
     return {
@@ -337,6 +354,42 @@ function toModel(m: ModelEntry) {
     contextWindow,
     maxTokens: veniceE2EE ? 4096 : Math.min(contextWindow, 128000),
   };
+}
+
+/** Applies only OpenCode Go capabilities; Bifrost remains the routing endpoint. */
+function toOpenCodeGoModel(m: ModelEntry, override: OpenCodeGoModelOverride) {
+  const contextWindow = m.context_length ?? m.context_window ?? override.contextWindow;
+  return {
+    id: m.id,
+    name: m.name ?? displayName(m.id, nameFromSlug(m.id)),
+    provider: "bifrost",
+    baseUrl: BIFROST_BASE,
+    api: "openai-completions" as const,
+    reasoning: override.reasoning,
+    ...(override.reasoning ? { thinkingLevelMap: override.thinkingLevelMap ?? inferThinkingLevels(m) } : {}),
+    input: [...override.input],
+    cost: openCodeGoCost(m, override),
+    contextWindow,
+    maxTokens: m.max_output_tokens ?? override.maxTokens,
+    ...(override.compat ? { compat: override.compat } : {}),
+  };
+}
+
+/** Converts Bifrost's per-token prices to Pi's per-million rates, retaining tier metadata. */
+function openCodeGoCost(m: ModelEntry, override: OpenCodeGoModelOverride): OpenCodeGoModelOverride["cost"] {
+  return {
+    ...override.cost,
+    input: pricePerMillion(m.pricing?.prompt) ?? override.cost.input,
+    output: pricePerMillion(m.pricing?.completion) ?? override.cost.output,
+    cacheRead: pricePerMillion(m.pricing?.input_cache_read) ?? override.cost.cacheRead,
+    cacheWrite: pricePerMillion(m.pricing?.input_cache_write) ?? override.cost.cacheWrite,
+  };
+}
+
+function pricePerMillion(pricePerToken?: string): number | undefined {
+  if (pricePerToken === undefined) return undefined;
+  const parsed = Number(pricePerToken);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed * 1_000_000 : undefined;
 }
 
 // 0 for ids that should float to the top of the picker (lmstudio/*), 1

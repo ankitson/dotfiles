@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-27
+
+### Restore OpenCode Go thinking and image metadata in Pi
+
+- Add a temporary 34-model OpenCode Go capability overlay from Pi 1.12.0.
+  Bifrost's live pricing and token limits still win; other providers and
+  unknown models stay on the generic path.
+- DeepSeek V4.1 Flash now exposes Low/High/Max, and Flash Fast exposes its
+  bundled High/Max map (plus Pi's default Off). Both advertise image input and
+  384K output with the required DeepSeek compatibility settings.
+- Move the Bifrost extension to `bifrost-live-models/index.ts` so Pi does not
+  try to load its helper as a separate extension. Updated the managed settings
+  path and added live-price, provider-isolation, protocol and virtual-model
+  regression tests.
+- Durable fix: Bifrost should publish normalized metadata for every provider;
+  Pi should consume it generically and T3 Code should only render it. See
+  `docs/NOTES.md` for the removal criteria.
+
 ## 2026-12-26
 
 ### OpenCode labels in the model picker

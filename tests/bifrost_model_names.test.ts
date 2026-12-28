@@ -9,17 +9,17 @@ import { join } from "node:path";
 process.env.PI_CODING_AGENT_DIR = mkdtempSync(join(tmpdir(), "pi-agent-"));
 writeFileSync(join(process.env.PI_CODING_AGENT_DIR, "bifrost.json"),
   JSON.stringify({ url: "https://relay.test/", apiKeyCommand: ["bash", "-c", "printf test-key"] }));
-const { default: register } = await import("../private_dot_pi/private_agent/extensions/bifrost-live-models.ts");
+const { default: register } = await import("../private_dot_pi/private_agent/extensions/bifrost-live-models/index.ts");
 
 const realFetch = globalThis.fetch;
 afterEach(() => { globalThis.fetch = realFetch; });
 
-type Listed = { id: string; name?: string };
+type Listed = { id: string; name?: string; [key: string]: unknown };
 
 type Options = { virtual?: { id: string; target: string }; cached?: Listed[] };
 
-/** Runs one real catalog refresh against fake Bifrost and Venice replies; returns id -> shown name. */
-async function shownNames(listed: Listed[], venice: Record<string, string> | "down", { virtual, cached = [] }: Options = {}) {
+/** Runs one real catalog refresh against fake Bifrost and Venice replies. */
+async function refreshedModels(listed: Listed[], venice: Record<string, string> | "down", { virtual, cached = [] }: Options = {}): Promise<any[]> {
   globalThis.fetch = (async (input: string | URL | Request) => {
     const url = String(input);
     if (url.startsWith("https://api.venice.ai/")) {
@@ -37,7 +37,11 @@ async function shownNames(listed: Listed[], venice: Record<string, string> | "do
   let provider: any;
   register({ registerProvider: (_id: string, config: unknown) => { provider = config; }, on: () => {} } as any);
   const stored = { models: cached.map(m => ({ ...m, provider: "bifrost" })), checkedAt: 0 };
-  const models = await provider.refreshModels({ stored, allowNetwork: true, force: true, publish: async () => {} });
+  return provider.refreshModels({ stored, allowNetwork: true, force: true, publish: async () => {} });
+}
+
+async function shownNames(listed: Listed[], venice: Record<string, string> | "down", options: Options = {}) {
+  const models = await refreshedModels(listed, venice, options);
   return Object.fromEntries(models.map((m: Listed) => [m.id, m.name]));
 }
 
@@ -124,4 +128,90 @@ test("uses the address and key command from bifrost.json", async () => {
   expect(seen).toContainEqual(["https://relay.test/v1/models", "Bearer test-key"]);
   // The Bifrost key must never go to Venice.
   expect(seen.find(([url]) => url.startsWith("https://api.venice.ai/"))?.[1]).toBeNull();
+});
+
+test("overlays DeepSeek capabilities while preferring live OpenCode Go prices and limits", async () => {
+  const [model] = await refreshedModels([{
+    id: "opencode-go/deepseek-v4.1-flash",
+    context_length: 1000000,
+    max_output_tokens: 123456,
+    pricing: {
+      prompt: "0.0000010000",
+      completion: "0.0000020000",
+      input_cache_read: "0.0000000100",
+      input_cache_write: "0.0000000200",
+    },
+  }], {});
+
+  expect(model).toMatchObject({
+    api: "openai-completions",
+    reasoning: true,
+    input: ["text", "image"],
+    contextWindow: 1000000,
+    maxTokens: 123456,
+    cost: { input: 1, output: 2, cacheRead: 0.01, cacheWrite: 0.02 },
+    compat: {
+      maxTokensField: "max_tokens",
+      requiresReasoningContentOnAssistantMessages: true,
+      thinkingFormat: "deepseek",
+      supportsStore: false,
+      supportsStrictMode: true,
+    },
+  });
+  expect(model.thinkingLevelMap).toEqual({
+    off: null, minimal: null, low: "low", medium: null, high: "high", xhigh: null, max: "max",
+  });
+});
+
+test("keeps Fast levels and fallback prices exact and never overlays another provider", async () => {
+  const models = await refreshedModels([
+    { id: "opencode-go/deepseek-v4.1-flash-fast" },
+    { id: "opencode-zen/deepseek-v4.1-flash" },
+    { id: "opencode-go/not-in-the-pi-snapshot" },
+  ], {});
+  const byId = Object.fromEntries(models.map(model => [model.id, model]));
+  const fast = byId["opencode-go/deepseek-v4.1-flash-fast"];
+
+  expect(fast).toMatchObject({
+    reasoning: true,
+    input: ["text", "image"],
+    maxTokens: 384000,
+    cost: { input: 0.3, output: 1.2, cacheRead: 0.006, cacheWrite: 0 },
+  });
+  expect(fast.thinkingLevelMap).toEqual({
+    minimal: null, low: null, medium: null, high: "high", max: "max",
+  });
+  expect(byId["opencode-zen/deepseek-v4.1-flash"]).toMatchObject({ reasoning: false, input: ["text"] });
+  expect(byId["opencode-zen/deepseek-v4.1-flash"].compat).toBeUndefined();
+  expect(byId["opencode-go/not-in-the-pi-snapshot"]).toMatchObject({ reasoning: false, input: ["text"] });
+});
+
+test("does not copy native Responses compatibility onto Bifrost's OpenAI-completions route", async () => {
+  const [model] = await refreshedModels([{ id: "opencode-go/gpt-6-luna" }], {});
+  expect(model).toMatchObject({
+    api: "openai-completions",
+    reasoning: true,
+    input: ["text", "image"],
+    thinkingLevelMap: {
+      off: "none", minimal: null, low: "low", medium: "medium", high: "high", xhigh: "xhigh", max: "max",
+    },
+  });
+  expect(model.compat).toBeUndefined();
+});
+
+test("inherits the OpenCode Go overlay through a virtual routing target", async () => {
+  const target = "opencode-go/deepseek-v4.1-flash";
+  const models = await refreshedModels([{ id: target }], {}, {
+    virtual: { id: "email-triage/main", target },
+  });
+  const virtual = models.find(model => model.id === "email-triage/main");
+  expect(virtual).toMatchObject({
+    reasoning: true,
+    input: ["text", "image"],
+    maxTokens: 384000,
+    thinkingLevelMap: {
+      off: null, minimal: null, low: "low", medium: null, high: "high", xhigh: null, max: "max",
+    },
+    compat: { requiresReasoningContentOnAssistantMessages: true, thinkingFormat: "deepseek" },
+  });
 });

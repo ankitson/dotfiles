@@ -1,5 +1,55 @@
 # Chezmoi Dotfiles - Notes
 
+## 2026-12-27
+
+### Restore OpenCode Go capabilities in Pi
+
+#### Discovery
+
+- Deployed Bifrost v2.9.2 has OpenCode Go reasoning data in its hosted
+  datasheet, but `/v1/models?provider=opencode-go` drops `reasoning`,
+  `supported_parameters` and `architecture`. Pi consequently exposed only
+  `off`, text input and a 128K output fallback for DeepSeek V4.1 Flash.
+- Pi 1.12.0's bundled `opencode-go.json` has 34 models with validated thinking
+  maps, modalities, limits and protocol compatibility. Bifrost's datasheet
+  levels are not a safe replacement: it advertises levels Pi explicitly marks
+  unavailable for the two DeepSeek Flash variants.
+
+#### Temporary decision
+
+- Keep an exact OpenCode Go-only snapshot beside the Bifrost extension. Live
+  Bifrost prices, context windows and output limits still take precedence;
+  snapshot values are fallbacks. Other providers and unknown OpenCode Go models
+  retain the existing generic conversion path.
+- Copy compatibility only from Pi's native `openai-completions` entries, since
+  Bifrost uses that API route. Virtual routing models inherit their target's
+  metadata. The extension now uses Pi's documented directory/index layout so
+  its helper is not auto-loaded as another extension.
+
+#### Durable ownership
+
+- The provider catalog is the raw data source; **Bifrost should own
+  normalization and publication for every provider** in both list and retrieve
+  responses. That includes reasoning levels, modalities, limits and any
+  protocol-neutral wire behavior needed by clients. Upstream corrections belong
+  in that catalog/datasheet, not in each client.
+- **Pi should only translate Bifrost's standard metadata into its runtime
+  schema.** It should not need a second OpenCode Go capability catalog.
+  **T3 Code should only display Pi's effective levels**, never own model data.
+- Remove this snapshot only after Bifrost preserves equivalent metadata with
+  list/retrieve regression tests. Do not merely flip `reasoning`: exact effort
+  maps and DeepSeek compatibility must survive too.
+
+#### Verification
+
+- `bun test tests`: 11 tests, 21 assertions, all passing. `git diff --check`
+  and a real Pi extension-load check also passed.
+- A forced live refresh through Pi's locked `FileModelsStore` showed standard
+  Flash levels `low/high/max`, Fast levels `off/high/max` (Pi's bundled Fast
+  map leaves `off` unspecified), text/image input and 384K output for both.
+  Live prices were retained, `opencode-zen` stayed unchanged, and neither
+  `t3code.service` nor `tailscaled.service` restarted.
+
 ## 2026-11-29
 
 ### Hetzner Beads executable repair
