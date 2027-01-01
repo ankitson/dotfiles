@@ -48,6 +48,7 @@ pi-agent-settings.py
 
 {{ if ne .chezmoi.os "windows" }}
 wezterm-quake.ahk
+Documents
 Documents/WindowsPowerShell
 Documents/WindowsPowerShell/**
 {{ end }}
@@ -82,4 +83,21 @@ pi-auth-keys.sh
 {{/* Antigravity's unattended permission defaults are for the operations VPS only. */}}
 .gemini/antigravity-cli
 .gemini/antigravity-cli/**
+{{ end }}
+
+{{/* homeserver-v2-nixos runs T3 Code + Pi Roam + Bifrost v2 directly on NixOS;
+     its op service account sees clankers only (not Private, which .ssh needs),
+     so keep NixOS/local SSH and v2-specific MCP/Codex/Omnigent configs. */}}
+{{ if eq .chezmoi.hostname "homeserver-v2-nixos" }}
+.ssh
+.ssh/**
+.mcp.json
+.pi/agent/mcp.json
+.pi/agent/models.json
+.config/opencode/opencode.jsonc
+codex-config.py
+codex-mcp.js
+omnigent-config.py
+pi-auth-keys.sh
+install-atuin.sh
 {{ end }}

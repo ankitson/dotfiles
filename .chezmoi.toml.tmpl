@@ -1,6 +1,6 @@
 {{/* machine feature tags */}}
 {{- $identity := "none" -}}{{/* none | personal | agent. none = no secrets; personal & agent both deploy 1Password secrets, from op://Private (as Ankit) vs op://clankers (as the agent) */}}
-{{- $host := "generic" -}}{{/* generic | devbox | homeserver — which machine environment this is */}}
+{{- $host := "generic" -}}{{/* generic | devbox | homeserver | homeserver-v2 — which machine environment this is */}}
 {{- $internal_network := false -}}{{/* DEPRECATED: no longer read. Tailscale reaches internal hosts from anywhere now, so there's no LAN-only path left to gate. */}}
 {{- "" -}}
 
@@ -11,7 +11,10 @@
 
 {{- $hostname := .chezmoi.hostname -}}
 
-{{- if env "OP_SERVICE_ACCOUNT_TOKEN" -}}
+{{- if eq $hostname "homeserver-v2-nixos" -}}
+{{-   $identity = "personal" -}}
+{{-   $host = "homeserver-v2" -}}
+{{- else if env "OP_SERVICE_ACCOUNT_TOKEN" -}}
 {{-   $identity = "agent" -}}
 {{-   $host = "devbox" -}}
 {{- else if eq $hostname "desktop-linux" -}}
@@ -73,7 +76,7 @@ sourceDir = "/projects/devdocker/dotfiles"
 [interpreters.py]
     command = "python3"
 
-{{ if eq $identity "agent" -}}
+{{ if or (eq $identity "agent") (eq $host "homeserver-v2") (env "OP_SERVICE_ACCOUNT_TOKEN") -}}
 [onepassword]
     mode = "service"
 {{ end -}}

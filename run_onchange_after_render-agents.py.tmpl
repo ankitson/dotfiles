@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Render ~/.config/agents/AGENTS.md from toolbox/context and clean legacy links.
+
+All agent instruction fragments and per-host env blocks live together in
+~/toolbox/context/ and are composed by ~/toolbox/bin/frag into
+~/.config/agents/AGENTS.md (outside ~ and outside any git repo) so no harness
+can double-load them via upward directory traversal.
+"""
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+HOME = Path.home()
+TOOLBOX = HOME / "toolbox"
+OUTPUT = HOME / ".config" / "agents" / "AGENTS.md"
+
+
+def cleanup_legacy_symlinks(home: Path = HOME) -> list[Path]:
+    removed: list[Path] = []
+    for rel in ("AGENTS.md", ".claude/AGENTS.md", ".opencode/AGENTS.md", ".gemini/AGENTS.md"):
+        path = home / rel
+        if path.is_symlink():
+            path.unlink()
+            removed.append(path)
+    return removed
+
+
+def render_global_agents(
+    toolbox: Path = TOOLBOX,
+    home: Path = HOME,
+    output: Path = OUTPUT,
+) -> bool:
+    frag = toolbox / "bin" / "frag"
+    context = toolbox / "context"
+    template = context / "templates" / "AGENTS.md.j2"
+    fragments = context / "fragments"
+    wiki = home / "hroot" / "allplace" / "wiki"
+    if not (frag.exists() and template.exists()):
+        print(f"skipping AGENTS.md render: {toolbox} not present yet", file=sys.stderr)
+        return False
+
+    uv = shutil.which("uv")
+    runner = [uv, "run", "--script", str(frag)] if uv else [str(frag)]
+    cmd = [
+        *runner,
+        str(template),
+        "-I",
+        str(context),
+        "-I",
+        str(fragments),
+        "-I",
+        str(wiki),
+        "-o",
+        str(output),
+    ]
+    subprocess.run(cmd, check=True)
+    return True
+
+
+def main() -> int:
+    cleanup_legacy_symlinks()
+    render_global_agents()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
