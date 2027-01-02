@@ -44,6 +44,16 @@ class AgentSymlinkLayoutTest(unittest.TestCase):
         ignore = (ROOT / ".chezmoiignore.tmpl").read_text(encoding="utf-8")
         self.assertIn("\nDocuments\n", ignore)
 
+    def test_pi_prompt_template_symlinks(self):
+        expected = "{{ .chezmoi.homeDir }}/toolbox/babel-prompts"
+        for rel in (
+            "private_dot_config/private_pi/symlink_prompts.tmpl",
+            "private_dot_pi/private_agent/symlink_prompts.tmpl",
+        ):
+            path = ROOT / rel
+            self.assertTrue(path.exists(), f"missing {rel}")
+            self.assertEqual(path.read_text(encoding="utf-8").strip(), expected, rel)
+
 
 if __name__ == "__main__":
     unittest.main()
